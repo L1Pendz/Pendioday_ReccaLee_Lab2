@@ -9,126 +9,103 @@ class ProfileApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(title: const Text('My Profile')),
-        body: const Center(
-          child: Column(
-            children: [
-              ProfileCard(),
-              SizedBox(height: 16),
-              StatsRow(),
-              SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'About Me',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
+        appBar: AppBar(
+          backgroundColor: Colors.red.shade600,
+          title: const Text('My Profile'),
+        ),
+        body: Center(
+          child: SizedBox(
+            width: 400,
+            child: Card(
+              color: Colors.red.shade50,
+              elevation: 6,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    ClipOval(
+                      child: Image.asset(
+                        'assets/images/pfp.jpg',
+                        width: 100,
+                        height: 100,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.bottomCenter,
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    Text(
+                      'Recca Lee Pendioday',
+                      style: TextStyle(
+                        color: Colors.red.shade800,
+                        fontFamily: 'Shiny',
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+
+                    const SizedBox(height: 8),
+
+                    Text(
+                      'BSSE student learning about mobile app development.\n'
+                      'Likes chess, speedcubing, reading manga/manhwa/manhua, and watching videos on YouTube.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.grey.shade700,
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        Expanded(child: StatItem(Icons.article, 'Posts', '12')),
+                        Expanded(
+                          child: StatItem(Icons.people, 'Followers', '340'),
                         ),
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        'BSSE student learning about mobile app development'
-                        'likes chess, speedcubing, reading manga/manhwa/manhua, and watching videos on YouTube.'
-                      ),
-                    ],
-                  ),
+                        Expanded(
+                          child: StatItem(Icons.person_add, 'Following', '180'),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class ProfileCard extends StatelessWidget {
-  const ProfileCard({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      elevation: 6,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: const [
-            CircleAvatar(radius: 30, child: Icon(Icons.person, size: 32)),
-            SizedBox(width: 16),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Recca Lee',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'Software Engineering Student',
-                  style: TextStyle(fontSize: 14, color: Colors.grey),
-                ),
-                Text(
-                  '2007rlee@gmail.com',
-                  style: TextStyle(fontSize: 14, color: Colors.grey),
-                ),
-              ],
             ),
-          ],
+          ),
         ),
       ),
     );
   }
 }
 
-class StatsRow extends StatelessWidget {
-  const StatsRow({super.key});
+class StatItem extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
 
-  Widget _statCard(String value, String label) {
-    return Expanded(
-      child: Card(
-        margin: const EdgeInsets.symmetric(horizontal: 4),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(label, style: const TextStyle(fontSize: 12)),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+  const StatItem(this.icon, this.label, this.value, {super.key});
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 320,
-      child: Row(
-        children: [
-          _statCard('12', 'Posts'),
-          _statCard('340', 'Followers'),
-          _statCard('180', 'Following'),
-        ],
-      ),
+    return Column(
+      children: [
+        Icon(icon, color: Colors.red.shade700),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+        ),
+        Text(label),
+      ],
     );
   }
 }

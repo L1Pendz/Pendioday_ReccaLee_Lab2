@@ -1,134 +1,301 @@
 import 'package:flutter/material.dart';
 
-void main() => runApp(const ProfileApp());
+void main() {
+  runApp(const MyApp());
+}
 
-class ProfileApp extends StatelessWidget {
-  const ProfileApp({super.key});
+class Item {
+  String type;
+  String name;
+  String location;
+
+  Item({required this.type, required this.name, required this.location});
+}
+
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      home: Scaffold(
-        appBar: AppBar(title: const Text('My Profile')),
-        body: const Center(
-          child: Column(
-            children: [
-              ProfileCard(),
-              SizedBox(height: 16),
-              StatsRow(),
-              SizedBox(height: 16),
-              Card(
-                child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'About Me',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 16,
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        'BSSE student learning about mobile app development'
-                        'likes chess, speedcubing, reading manga/manhwa/manhua, and watching videos on YouTube.'
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      debugShowCheckedModeBanner: false,
+      home: const LostFoundPage(),
     );
   }
 }
 
-class ProfileCard extends StatelessWidget {
-  const ProfileCard({super.key});
+class LostFoundPage extends StatefulWidget {
+  const LostFoundPage({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Card(
-      elevation: 6,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: const [
-            CircleAvatar(radius: 30, child: Icon(Icons.person, size: 32)),
-            SizedBox(width: 16),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+  State<LostFoundPage> createState() => _LostFoundPageState();
+}
+
+class _LostFoundPageState extends State<LostFoundPage> {
+  final List<Item> items = [];
+
+  final nameController = TextEditingController();
+  final locationController = TextEditingController();
+
+  final formKey = GlobalKey<FormState>();
+
+  String type = 'Lost';
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    locationController.dispose();
+    super.dispose();
+  }
+
+  void showForm({int? index}) {
+    if (index != null) {
+      nameController.text = items[index].name;
+      locationController.text = items[index].location;
+      type = items[index].type;
+    } else {
+      nameController.clear();
+      locationController.clear();
+      type = 'Lost';
+    }
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: Text(index == null ? 'Add Item' : 'Edit Item'),
+
+          content: Form(
+            key: formKey,
+
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  'Recca Lee',
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                DropdownButtonFormField<String>(
+                  initialValue: type,
+
+                  decoration: const InputDecoration(
+                    labelText: 'Type',
+                    border: OutlineInputBorder(),
+                  ),
+
+                  items: const [
+                    DropdownMenuItem(value: 'Lost', child: Text('Lost')),
+
+                    DropdownMenuItem(value: 'Found', child: Text('Found')),
+                  ],
+
+                  onChanged: (value) {
+                    type = value!;
+                  },
+
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please select a type';
+                    }
+
+                    return null;
+                  },
                 ),
-                SizedBox(height: 4),
-                Text(
-                  'Software Engineering Student',
-                  style: TextStyle(fontSize: 14, color: Colors.grey),
+
+                const SizedBox(height: 12),
+
+                TextFormField(
+                  controller: nameController,
+
+                  decoration: const InputDecoration(
+                    labelText: 'Item Description',
+                    hintText: 'e.g., Black Wallet',
+                    border: OutlineInputBorder(),
+                  ),
+
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Please enter an item description';
+                    }
+
+                    return null;
+                  },
                 ),
-                Text(
-                  '2007rlee@gmail.com',
-                  style: TextStyle(fontSize: 14, color: Colors.grey),
+
+                const SizedBox(height: 12),
+
+                TextFormField(
+                  controller: locationController,
+
+                  decoration: const InputDecoration(
+                    labelText: 'Location',
+                    hintText: 'e.g., Library',
+                    border: OutlineInputBorder(),
+                  ),
+
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Please enter a location';
+                    }
+
+                    return null;
+                  },
                 ),
               ],
             ),
+          ),
+
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text('Cancel'),
+            ),
+
+            FilledButton(
+              onPressed: () {
+                if (!formKey.currentState!.validate()) {
+                  return;
+                }
+
+                setState(() {
+                  if (index == null) {
+                    items.add(
+                      Item(
+                        type: type,
+                        name: nameController.text.trim(),
+                        location: locationController.text.trim(),
+                      ),
+                    );
+                  } else {
+                    items[index] = Item(
+                      type: type,
+                      name: nameController.text.trim(),
+                      location: locationController.text.trim(),
+                    );
+                  }
+                });
+
+                Navigator.pop(context);
+              },
+
+              child: Text(index == null ? 'Add' : 'Save'),
+            ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
-}
 
-class StatsRow extends StatelessWidget {
-  const StatsRow({super.key});
+  void deleteItem(int index) {
+    showDialog(
+      context: context,
 
-  Widget _statCard(String value, String label) {
-    return Expanded(
-      child: Card(
-        margin: const EdgeInsets.symmetric(horizontal: 4),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                value,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(label, style: const TextStyle(fontSize: 12)),
-            ],
-          ),
-        ),
-      ),
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Delete Item?'),
+
+          content: const Text('Are you sure you want to delete this item?'),
+
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+              },
+              child: const Text('Cancel'),
+            ),
+
+            FilledButton(
+              onPressed: () {
+                setState(() {
+                  items.removeAt(index);
+                });
+
+                Navigator.pop(context);
+              },
+
+              child: const Text('Delete'),
+            ),
+          ],
+        );
+      },
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: 320,
-      child: Row(
-        children: [
-          _statCard('12', 'Posts'),
-          _statCard('340', 'Followers'),
-          _statCard('180', 'Following'),
-        ],
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'Lost & Found',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
       ),
+
+      body: items.isEmpty
+          ? const Center(
+              child: Text(
+                'No lost or found items.',
+                style: TextStyle(fontSize: 18),
+              ),
+            )
+          : ListView.builder(
+              itemCount: items.length,
+
+              itemBuilder: (context, index) {
+                final item = items[index];
+
+                return Card(
+                  child: ListTile(
+                    leading: Icon(
+                      item.type == 'Lost' ? Icons.search : Icons.check,
+                      color: item.type == 'Lost' ? Colors.red : Colors.green,
+                    ),
+
+                    title: Text(
+                      '${item.type}: ${item.name}',
+                      style: TextStyle(
+                        color: item.type == 'Lost' ? Colors.red : Colors.green,
+                      ),
+                    ),
+
+                    subtitle: Text(
+                      'Location: ${item.location}',
+                      style: const TextStyle(fontStyle: FontStyle.italic),
+                    ),
+
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.edit, color: Colors.blue),
+
+                          onPressed: () {
+                            showForm(index: index);
+                          },
+                        ),
+
+                        IconButton(
+                          icon: const Icon(Icons.delete, color: Colors.red),
+
+                          onPressed: () {
+                            deleteItem(index);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          showForm();
+        },
+        icon: const Icon(Icons.add),
+        label: const Text('Add Item'),
+        elevation: 4,
+      ),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
     );
   }
 }
